@@ -18,7 +18,7 @@ public class ok extends LinearOpMode {
   public void runOpMode() {
     motorTest = hardwareMap.get(DcMotor.class, "motorTest");
     ControlHub_ServoController = hardwareMap.get(ServoController.class, "Control Hub");
-
+    maxDrivePower = 1;
     waitForStart();
     if (opModeIsActive()) {
       ControlHub_ServoController.pwmEnable();
@@ -43,6 +43,9 @@ public class ok extends LinearOpMode {
     right_stick_y = gamepad1.right_stick_y;
   }
 
+  private void processControlInputs(){
+    motorLeft.setPower()
+  }
   /**
    * This function takes all telemetry from different variables and updates the terminal with key statistics
    */
