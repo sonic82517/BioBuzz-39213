@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.ServoController;
+import com.qualcomm.robotcore.util.Range;
 
 @TeleOp(name = "TeleOpDrive", group = "Tuff")
 public class TeleOpDrive extends LinearOpMode {
@@ -51,12 +52,27 @@ public class TeleOpDrive extends LinearOpMode {
         telemetry.addData("Right Stick Y", right_stick_x);
         telemetry.update();
     }
+    private void changeMode() {
+        boolean aIsPressed = gamepad1.a;
+        if (aIsPressed && !aWasPressed) {
+            mode = (mode + 1) % 2;
+        }
+        aWasPressed = aIsPressed;
+    }
+    private void modeSelection() {
+        if (mode == 0) {
+            maxDrivePower = 0.5;
+        } else if (mode == 1) {
+            maxDrivePower = 1.0;
+        }
+    }
     @Override
     public void runOpMode() {
         motorRight = hardwareMap.get(DcMotor.class, "motorRight");
         motorLeft = hardwareMap.get(DcMotor.class, "motorLeft");
         ControlHub_ServoController = hardwareMap.get(ServoController.class, "Control Hub");
         maxDrivePower = 1;
+        mode = 0
         waitForStart();
         if (opModeIsActive()) {
             ControlHub_ServoController.pwmEnable();
@@ -64,6 +80,8 @@ public class TeleOpDrive extends LinearOpMode {
                 robotInputs();
                 processControlInputs();
                 telemetryData();
+                changeMode();
+                modeSelection();
             }
         }
     }
