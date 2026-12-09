@@ -66,6 +66,12 @@ public class TeleOpDrive extends LinearOpMode {
             maxDrivePower = 1.0;
         }
     }
+    public void movePollenPusher() {
+        boolean bIsPressed = gamepad1.b;
+        if (bIsPressed && !bWasPressed) {
+            
+        }
+    }
     @Override
     public void runOpMode() {
         motorRight = hardwareMap.get(DcMotor.class, "motorRight");
