@@ -13,22 +13,27 @@ public class TeleOpDrive extends LinearOpMode {
     private DcMotor motorRight;
     private ServoController ControlHub_ServoController;
 
+    // Class-level variables so all methods can share them
+    private float left_stick_x;
+    private float left_stick_y;
+    private float right_stick_x;
+    private float right_stick_y;
+
+    private double maxDrivePower = 1.0;
+    private int mode = 0;
+    private boolean aWasPressed = false;
+
     /**
-     * This function gathers controller inputs and assigns them to robot movement
+     * Gathers controller inputs and assigns them to class variables
      */
     private void robotInputs() {
-        float left_stick_x;
-        float left_stick_y;
-        float right_stick_x;
-        float right_stick_y;
-
         left_stick_x = gamepad1.left_stick_x;
         left_stick_y = -gamepad1.left_stick_y;
         right_stick_x = gamepad1.right_stick_x;
         right_stick_y = -gamepad1.right_stick_y;
     }
 
-    private void processControlInputs(){
+    private void processControlInputs() {
         double drive = left_stick_y * maxDrivePower;
         double turn = left_stick_x * maxDrivePower;
 
@@ -38,19 +43,27 @@ public class TeleOpDrive extends LinearOpMode {
         motorLeft.setPower(leftPower);
         motorRight.setPower(rightPower);
     }
+
     /**
-     * This function takes all telemetry from different variables and updates the terminal with key information
+     * Updates the Driver Station telemetry with key information
      */
     private void telemetryData() {
-        double SpeedOfMotor;
-
+        telemetry.addData("Mode", mode == 0 ? "Slow (0.5)" : "Fast (1.0)");
         telemetry.addData("MotorLeft Speed", motorLeft.getPower());
         telemetry.addData("MotorRight Speed", motorRight.getPower());
         telemetry.addData("Left Stick Y", left_stick_y);
         telemetry.addData("Left Stick X", left_stick_x);
         telemetry.addData("Right Stick X", right_stick_x);
-        telemetry.addData("Right Stick Y", right_stick_x);
+        telemetry.addData("Right Stick Y", right_stick_y);
         telemetry.update();
+    }
+
+
+    private void movePollenIntake{
+        boolean bIsPressed = gamepad1.a;
+        if (bIsPressed && !bWasPressed) {
+            
+        }
     }
     private void changeMode() {
         boolean aIsPressed = gamepad1.a;
@@ -59,6 +72,7 @@ public class TeleOpDrive extends LinearOpMode {
         }
         aWasPressed = aIsPressed;
     }
+
     private void modeSelection() {
         if (mode == 0) {
             maxDrivePower = 0.5;
@@ -66,28 +80,26 @@ public class TeleOpDrive extends LinearOpMode {
             maxDrivePower = 1.0;
         }
     }
-    public void movePollenPusher() {
-        boolean bIsPressed = gamepad1.b;
-        if (bIsPressed && !bWasPressed) {
-            
-        }
-    }
+
     @Override
     public void runOpMode() {
         motorRight = hardwareMap.get(DcMotor.class, "motorRight");
         motorLeft = hardwareMap.get(DcMotor.class, "motorLeft");
         ControlHub_ServoController = hardwareMap.get(ServoController.class, "Control Hub");
-        maxDrivePower = 1;
-        mode = 0
+
+        maxDrivePower = 1.0;
+        mode = 0;
+
         waitForStart();
+
         if (opModeIsActive()) {
             ControlHub_ServoController.pwmEnable();
             while (opModeIsActive()) {
                 robotInputs();
-                processControlInputs();
-                telemetryData();
                 changeMode();
                 modeSelection();
+                processControlInputs();
+                telemetryData();
             }
         }
     }
