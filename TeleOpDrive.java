@@ -60,7 +60,7 @@ public class TeleOpDrive extends LinearOpMode {
 
 
     private void movePollenIntake{
-        boolean bIsPressed = gamepad1.a;
+        boolean bIsPressed = gamepad1.b;
         if (bIsPressed && !bWasPressed) {
             
         }
