@@ -20,14 +20,13 @@ public class TeleOpDrive extends LinearOpMode {
     private float left_stick_y;
     private float right_stick_x;
     private float right_stick_y;
-    // CHANGE: Changed field names to lowercase right_trigger and left_trigger to match usage
     private float right_trigger;
     private float left_trigger;
 
-    private double maxDrivePower = 0.5;
     private int mode = 0;
     private int controlScheme = 0;
     private double shooterSpeed = 0.0;
+    private double maxDrivePower = 0.5;
 
     private boolean aWasPressed = false;
     private boolean bWasPressed = false;
@@ -36,8 +35,8 @@ public class TeleOpDrive extends LinearOpMode {
     private boolean booleanShoot = false;
     private boolean rightStickUp = false;
     private boolean rightStickDown = false;
-    
 
+    // Asigns and converts DPAD inputs into motor commands.
     private void dpadInputs() {
         if (gamepad1.dpad_right) {
             leftPower = maxDrivePower;
@@ -72,12 +71,13 @@ public class TeleOpDrive extends LinearOpMode {
         left_trigger = gamepad1.left_trigger;
     }
 
-    // CHANGE: Wrapped stray motorLeft/motorRight setPower lines into a proper helper method
+    //  Assigns both inputs motorLeft and motorRight to parameters on the function 'setDrivePower'
     private void setDrivePower(double leftPower, double rightPower) {
         motorLeft.setPower(leftPower);
         motorRight.setPower(rightPower);
     }
 
+    // Assigns a function to the logic if the gamepad B button is true it sets intake power to full speed.
     private void pollenIntake() {
         double intakePower = 0.0;
         if (gamepad1.b) {
@@ -85,7 +85,7 @@ public class TeleOpDrive extends LinearOpMode {
         }
         pollenIntakeMotor.setPower(intakePower);
     }
-
+    // Checks if X was pressed, if true then it will set pollenShooterMotor to the current value of shooterSpeed
     private void pollenShoot() {
         if (gamepad1.x && !xWasPressed) {
             booleanShoot = !booleanShoot;
@@ -98,7 +98,8 @@ public class TeleOpDrive extends LinearOpMode {
             pollenShooterMotor.setPower(0.0);
         }
     }
-
+    // If A button is true, it will add one to the current value of Mode
+    // and when it reaches 2 (3) it resets and goes back to 0
     private void changeMode() {
         boolean aIsPressed = gamepad1.a;
         if (aIsPressed && !aWasPressed) {
@@ -106,7 +107,7 @@ public class TeleOpDrive extends LinearOpMode {
         }
         aWasPressed = aIsPressed;
     }
-
+    // if gampead 1, Y is pressed then it will add one to the control scheme, using modulo to loop back to 0 when it reaches 3.
     private void changeControlScheme() {
         boolean yIsPressed = gamepad1.y;
         if (yIsPressed && !yWasPressed) {
@@ -114,18 +115,18 @@ public class TeleOpDrive extends LinearOpMode {
         }
         yWasPressed = yIsPressed;
     }
-
+    // Uses logic and only runs specific control scheme assigned to value of controlScheme variable.
     private void controlScheme() {
         if (controlScheme == 0) {
-            defaultControlInputs();
+            defaultControlScheme();
         } else if (controlScheme == 1) {
             secondaryControlScheme();
         } else if (controlScheme == 2) {
             thirdControlScheme();
         }
     }
-
-    private void defaultControlInputs() {
+    // first default control scheme
+    private void defaultControlScheme() {
         double drive = left_stick_y * maxDrivePower;
         double turn = left_stick_x * maxDrivePower;
         double leftPower = Range.clip(drive + turn, -1.0, 1.0);
@@ -133,8 +134,6 @@ public class TeleOpDrive extends LinearOpMode {
         dpadInputs();
         
         setDrivePower(leftPower, rightPower);
-
-        
     }
 
     private void secondaryControlScheme() {
@@ -245,11 +244,8 @@ public class TeleOpDrive extends LinearOpMode {
         pollenIntakeMotor = hardwareMap.get(DcMotor.class, "pollenIntakeMotor");
         pollenShooterMotor = hardwareMap.get(DcMotor.class, "pollenShooterMotor");
         pollenPusherServo = hardwareMap.get(CRServo.class, "pollenPusherServo");
-
         initialSetup();
-
         waitForStart();
-
         while (opModeIsActive()) {
             joystickInputs();
             changeMode();
