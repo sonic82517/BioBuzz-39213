@@ -176,7 +176,7 @@ public class TeleOpDrive extends LinearOpMode {
         telemetry.addData("MotorLeft Speed", motorLeft.getPower());
         telemetry.addData("MotorRight Speed", motorRight.getPower());
         telemetry.addData("Pusher Speed", pollenPusherServo.getPower());
-        telemetry.addData("Shooter Active", isShootingActive ? "Active" : "Inactive");
+        telemetry.addData("Shooter Active", isShooterActive ? "Active" : "Inactive");
         telemetry.addData("Shooter Speed", shooterSpeed);
         telemetry.addData("Left Stick Y", left_stick_y);
         telemetry.addData("Left Stick X", left_stick_x);
