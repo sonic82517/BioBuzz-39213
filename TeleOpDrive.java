@@ -137,6 +137,9 @@ public class TeleOpDrive extends LinearOpMode {
         double rightPower = Range.clip(drive - turn, -1.0, 1.0);
         handleDpadInputs();
         handleShooterSpeed();
+        if (gamepad1.start) {
+            victoryDance();
+        }
         setDrivePower(leftPower, rightPower);
     }
 
@@ -147,6 +150,9 @@ public class TeleOpDrive extends LinearOpMode {
         double rightPower = Range.clip(drive - turn, -1.0, 1.0);
         handleDpadInputs();
         handleShooterSpeed();
+        if (gamepad1.start) {
+            victoryDance();
+        }
         setDrivePower(leftPower, rightPower);
     }
 
@@ -157,7 +163,36 @@ public class TeleOpDrive extends LinearOpMode {
         double rightPower = Range.clip(drive - turn, -1.0, 1.0);
         handleDpadInputs();
         handleShooterSpeed();
+        if (gamepad1.start) {
+            victoryDance();
+        }
         setDrivePower(leftPower, rightPower);
+    }
+    
+    private void sleepFunction(int delayMillis) {
+    try {
+        Thread.sleep(delayMillis);
+    } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+    }
+    }
+
+
+    private void victoryDance() {
+        setDrivePower(1.0, -1.0);
+        sleepFunction(500);
+        setDrivePower(-1.0, 1.0);
+        sleepFunction(500); 
+        setDrivePower(1.0, -1.0);
+        sleepFunction(500);
+        setDrivePower(-1.0, 1.0);
+        sleepFunction(500);
+        setDrivePower(-1.0, 1.0);
+        sleepFunction(2000);
+        setDrivePower(1.0, -1.0);
+        sleepFunction(2000);
+        setDrivePower(0.0, 0.0); 
+    
     }
 
     private void movePollenFeeder() {
