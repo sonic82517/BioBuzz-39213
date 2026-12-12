@@ -33,7 +33,7 @@ public class TeleOpDrive extends LinearOpMode {
     private boolean bWasPressed = false;
     private boolean xWasPressed = false;
     private boolean yWasPressed = false;
-    private boolean booleanShoot = false;
+    private boolean isShooterActive = false;
     private boolean rightStickUp = false;
     private boolean rightStickDown = false;
 
@@ -60,7 +60,7 @@ public class TeleOpDrive extends LinearOpMode {
         }
     }
 
-    private void handleJoystickInputs() {
+    private void readJoystickInputs() {
         left_stick_x = gamepad1.left_stick_x;
         left_stick_y = -gamepad1.left_stick_y;
         right_stick_x = gamepad1.right_stick_x;
@@ -83,11 +83,11 @@ public class TeleOpDrive extends LinearOpMode {
     }
     private void pollenShoot() {
         if (gamepad1.x && !xWasPressed) {
-            booleanShoot = !booleanShoot;
+            isShooterActive = !isShooterActive;
         }
         xWasPressed = gamepad1.x;
 
-        if (booleanShoot) {
+        if (isShooterActive) {
             pollenShooterMotor.setPower(shooterSpeed);
         } else {
             pollenShooterMotor.setPower(0.0);
@@ -110,36 +110,6 @@ public class TeleOpDrive extends LinearOpMode {
         yWasPressed = yIsPressed;
     }
     
-    private void defaultControlScheme() {
-        double drive = left_stick_y * maxDrivePower;
-        double turn = left_stick_x * maxDrivePower;
-        double leftPower = Range.clip(drive + turn, -1.0, 1.0);
-        double rightPower = Range.clip(drive - turn, -1.0, 1.0);
-        handleDpadInputs();
-        handleShooterSpeed();
-        setDrivePower(leftPower, rightPower);
-    }
-
-    private void secondaryControlScheme() {
-        double drive = left_stick_y * maxDrivePower;
-        double turn = right_stick_x * maxDrivePower;
-        double leftPower = Range.clip(drive + turn, -1.0, 1.0);
-        double rightPower = Range.clip(drive - turn, -1.0, 1.0);
-        dpadInputs();
-        handleShooterSpeed();
-        setDrivePower(leftPower, rightPower);
-    }
-
-    private void thirdControlScheme() {
-        double drive = (right_trigger - left_trigger) * maxDrivePower;
-        double turn = left_stick_x * maxDrivePower;
-        double leftPower = Range.clip(drive + turn, -1.0, 1.0);
-        double rightPower = Range.clip(drive - turn, -1.0, 1.0);
-        dpadInputs();
-        handleShooterSpeed();
-        setDrivePower(leftPower, rightPower);
-    }
-
     private void handleModeSelection() {
         if (mode == 0) {
             maxDrivePower = 0.5;
@@ -159,6 +129,36 @@ public class TeleOpDrive extends LinearOpMode {
             thirdControlScheme();
         }
     }
+     
+    private void defaultControlScheme() {
+        double drive = left_stick_y * maxDrivePower;
+        double turn = left_stick_x * maxDrivePower;
+        double leftPower = Range.clip(drive + turn, -1.0, 1.0);
+        double rightPower = Range.clip(drive - turn, -1.0, 1.0);
+        handleDpadInputs();
+        handleShooterSpeed();
+        setDrivePower(leftPower, rightPower);
+    }
+
+    private void secondaryControlScheme() {
+        double drive = left_stick_y * maxDrivePower;
+        double turn = right_stick_x * maxDrivePower;
+        double leftPower = Range.clip(drive + turn, -1.0, 1.0);
+        double rightPower = Range.clip(drive - turn, -1.0, 1.0);
+        handleDpadInputs();
+        handleShooterSpeed();
+        setDrivePower(leftPower, rightPower);
+    }
+
+    private void thirdControlScheme() {
+        double drive = (right_trigger - left_trigger) * maxDrivePower;
+        double turn = left_stick_x * maxDrivePower;
+        double leftPower = Range.clip(drive + turn, -1.0, 1.0);
+        double rightPower = Range.clip(drive - turn, -1.0, 1.0);
+        handleDpadInputs();
+        handleShooterSpeed();
+        setDrivePower(leftPower, rightPower);
+    }
 
     private void movePollenFeeder() {
         if (gamepad1.b) {
@@ -166,7 +166,6 @@ public class TeleOpDrive extends LinearOpMode {
         } else {
             pollenPusherServo.setPower(0.0);
         }
-        bWasPressed = gamepad1.b;
     }
 
     private void telemetryData() {
@@ -177,7 +176,7 @@ public class TeleOpDrive extends LinearOpMode {
         telemetry.addData("MotorLeft Speed", motorLeft.getPower());
         telemetry.addData("MotorRight Speed", motorRight.getPower());
         telemetry.addData("Pusher Speed", pollenPusherServo.getPower());
-        telemetry.addData("Shooter Active", booleanShoot ? "Active" : "Inactive");
+        telemetry.addData("Shooter Active", isShootingActive ? "Active" : "Inactive");
         telemetry.addData("Shooter Speed", shooterSpeed);
         telemetry.addData("Left Stick Y", left_stick_y);
         telemetry.addData("Left Stick X", left_stick_x);
@@ -204,7 +203,7 @@ public class TeleOpDrive extends LinearOpMode {
         initialSetup();
         waitForStart();
         while (opModeIsActive()) {
-            handleJoystickInputs();
+            readJoystickInputs();
             handleChangeMode();
             handleChangeScheme();
             handleSchemeSelection();
