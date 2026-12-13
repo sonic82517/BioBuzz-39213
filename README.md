@@ -1,6 +1,6 @@
 # BioBuzz-39213
 The Clankers First Tech Challenge BioBuzz Java files.
 # TeleOpDrive - In Progress
-New added adjustable control scheme, and overall improved code readability. 
+Experimenting with multiple classes for ease of code readbility and expansion for project enlargement
 # AutoDriveOp - In Progress
 Added Base File for future development.
