@@ -135,7 +135,6 @@ public class TeleOpDrive extends LinearOpMode {
         double turn = left_stick_x * maxDrivePower;
         double leftPower = Range.clip(drive + turn, -1.0, 1.0);
         double rightPower = Range.clip(drive - turn, -1.0, 1.0);
-        handleDpadInputs();
         handleShooterSpeed();
         if (gamepad1.start) {
             victoryDance();
@@ -148,7 +147,6 @@ public class TeleOpDrive extends LinearOpMode {
         double turn = right_stick_x * maxDrivePower;
         double leftPower = Range.clip(drive + turn, -1.0, 1.0);
         double rightPower = Range.clip(drive - turn, -1.0, 1.0);
-        handleDpadInputs();
         handleShooterSpeed();
         if (gamepad1.start) {
             victoryDance();
@@ -161,7 +159,6 @@ public class TeleOpDrive extends LinearOpMode {
         double turn = left_stick_x * maxDrivePower;
         double leftPower = Range.clip(drive + turn, -1.0, 1.0);
         double rightPower = Range.clip(drive - turn, -1.0, 1.0);
-        handleDpadInputs();
         handleShooterSpeed();
         if (gamepad1.start) {
             victoryDance();
@@ -176,8 +173,7 @@ public class TeleOpDrive extends LinearOpMode {
         Thread.currentThread().interrupt();
     }
     }
-
-
+    
     private void victoryDance() {
         setDrivePower(1.0, -1.0);
         sleepFunction(500);
@@ -192,7 +188,7 @@ public class TeleOpDrive extends LinearOpMode {
         setDrivePower(1.0, -1.0);
         sleepFunction(2000);
         setDrivePower(0.0, 0.0); 
-    
+        // faiths code!!!
     }
 
     private void movePollenFeeder() {
@@ -207,7 +203,7 @@ public class TeleOpDrive extends LinearOpMode {
         String modeLabel = (mode == 0) ? "Slow (0.5)" : (mode == 1) ? "Medium (0.75)" : "Fast (1.0)";
         String controlSchemeLabel = (controlScheme == 0) ? "Default Layout" : (controlScheme == 1) ? "Will's Control Layout" : "Trigger Driven Layout";
         telemetry.addData("Mode", modeLabel);
-        telemetry.addData("Control Scheme", controlSchemeLabel);
+        telemetry.addData("Control Scheme", (controlSchemeLabel + 1));
         telemetry.addData("MotorLeft Speed", motorLeft.getPower());
         telemetry.addData("MotorRight Speed", motorRight.getPower());
         telemetry.addData("Pusher Speed", pollenPusherServo.getPower());
@@ -239,6 +235,7 @@ public class TeleOpDrive extends LinearOpMode {
         waitForStart();
         while (opModeIsActive()) {
             readJoystickInputs();
+            handleDpadInputs();
             handleChangeMode();
             handleChangeScheme();
             handleSchemeSelection();
