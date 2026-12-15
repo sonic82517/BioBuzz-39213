@@ -36,16 +36,12 @@ public class TeleOpDrive extends LinearOpMode {
     private int controlScheme = 0;
     private double shooterSpeed = 0.0;
     private double maxDrivePower = 0.5;
-    // REMOVED: Unused class-level leftPower/rightPower fields (driving is handled directly via setDrivePower)
     private double rampPitch = 0.0;
-    // ADDED: Timestamp tracker to replace blocking Thread.sleep() in shooter speed adjustments
     private long lastSpeedAdjustMs = 0;
 
     private boolean aWasPressed = false;
     private boolean yWasPressed = false;
     private boolean xWasPressed = false;
-    // REMOVED: Unused bWasPressed, rightStickUp, rightStickDown variables
-    // ADDED: Edge-detection flags so holding left_bumper or dpad buttons doesn't spam-trigger every loop
     private boolean leftBumper1WasPressed = false;
     private boolean dpad1UpWasPressed = false;
     private boolean dpad1DownWasPressed = false;
@@ -54,16 +50,13 @@ public class TeleOpDrive extends LinearOpMode {
     private boolean isShooterActive = false;
 
     private void handlePlayerCount() {
-        // CHANGED: Added edge detection so holding left_bumper only toggles once per press
         boolean leftBumperPressed = gamepad1.left_bumper;
         if (leftBumperPressed && !leftBumper1WasPressed) {
-            // FIXED: Changed '% 1' (which always evaluated to 0) to '% 2' so players actually toggles between 0 and 1
             players = (players + 1) % 2;
         }
         leftBumper1WasPressed = leftBumperPressed;
     }
 
-    // CHANGED: Renamed from handleDpadInputs() and made it return a boolean so control schemes know not to overwrite D-pad driving
     private boolean applyDpadDriveIfPressed() {
         double left = 0.0;
         double right = 0.0;
@@ -87,7 +80,6 @@ public class TeleOpDrive extends LinearOpMode {
             dpadActive = true;
         }
 
-        // FIXED: Actually applies the D-pad motor powers instead of letting joystick schemes wipe them out
         if (dpadActive) {
             setDrivePower(left, right);
         }
@@ -95,13 +87,11 @@ public class TeleOpDrive extends LinearOpMode {
     }
 
     private void handleShooterSpeed() {
-        // FIXED: Replaced blocking sleepFunction(50) with a non-blocking 150ms cooldown so the rest of the robot doesn't freeze while adjusting speed
         long now = System.currentTimeMillis();
         if (now - lastSpeedAdjustMs < 150) {
             return;
         }
 
-        // CLEANED UP: Simplified duplicate if/else blocks using already-inverted right_stick_y / right_stick_y2 variables
         double stickY = (players == 0) ? right_stick_y : right_stick_y2;
         if (stickY > 0.8) {
             shooterSpeed = Range.clip(shooterSpeed + 0.1, 0.0, 1.0);
@@ -129,7 +119,6 @@ public class TeleOpDrive extends LinearOpMode {
     }
 
     private void adjustRampPitch() {
-        // FIXED: Added edge detection to 1-player D-pad up/down and 2-player D-pad down so holding the button steps by 0.1 instead of jumping instantly to 0.0 or 1.0
         if (players == 0) {
             boolean upNow = gamepad1.dpad_up;
             boolean downNow = gamepad1.dpad_down;
