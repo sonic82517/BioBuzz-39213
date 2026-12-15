@@ -4,9 +4,10 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.util.Range;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoController;
+import com.qualcomm.robotcore.util.Range;
+
 @TeleOp(name = "TeleOpDrive", group = "Tuff")
 public class TeleOpDrive extends LinearOpMode {
 
@@ -75,13 +76,25 @@ public class TeleOpDrive extends LinearOpMode {
     }
 
     private void adjustRampPitch() {
-        if (gamepad2.dpad_up) {
-            rampPitch = Range.clip(rampPitch + 0.1, 0.0, 1.0);
-        } else if (gamepad2.dpad_down) {
-            rampPitch = Range.clip(rampPitch - 0.1, 0.0, 1.0);
+            
+        if (mode == 1){
+            if (gamepad1.dpad_up) {
+                rampPitch = Range.clip(rampPitch + 0.1, 0.0, 1.0);
+            } else if (gamepad2.dpad_down) {
+                rampPitch = Range.clip(rampPitch - 0.1, 0.0, 1.0);
+            }
+            RampPitchServo.setPosition(rampPitch);
         }
-        RampPitchServo.setPosition(rampPitch);
-    }
+        else {
+            if (gamepad2.dpad_up) {
+                rampPitch = Range.clip(rampPitch + 0.1, 0.0, 1.0);
+            } else if (gamepad2.dpad_down) {
+                rampPitch = Range.clip(rampPitch - 0.1, 0.0, 1.0);
+            }
+            RampPitchServo.setPosition(rampPitch);
+        }
+        }
+    
 
     private void setDrivePower(double leftPower, double rightPower) {
         motorLeft.setPower(leftPower);
@@ -96,15 +109,29 @@ public class TeleOpDrive extends LinearOpMode {
         pollenIntakeMotor.setPower(intakePower);
     }
     private void pollenShoot() {
-        if (gamepad1.x && !xWasPressed) {
-            isShooterActive = !isShooterActive;
+        if (mode == 0){
+            if (gamepad1.x && !xWasPressed) {
+                isShooterActive = !isShooterActive;
+            }
+            xWasPressed = gamepad1.x;
+    
+            if (isShooterActive) {
+                pollenShooterMotor.setPower(shooterSpeed);
+            } else {
+                pollenShooterMotor.setPower(0.0);
+            }
         }
-        xWasPressed = gamepad1.x;
-
-        if (isShooterActive) {
-            pollenShooterMotor.setPower(shooterSpeed);
-        } else {
-            pollenShooterMotor.setPower(0.0);
+        else {
+            if (gamepad2.x && !xWasPressed) {
+                isShooterActive = !isShooterActive;
+            }
+            xWasPressed = gamepad2.x;
+    
+            if (isShooterActive) {
+                pollenShooterMotor.setPower(shooterSpeed);
+            } else {
+                pollenShooterMotor.setPower(0.0);
+            }
         }
     }
     
@@ -150,7 +177,7 @@ public class TeleOpDrive extends LinearOpMode {
         double leftPower = Range.clip(drive + turn, -1.0, 1.0);
         double rightPower = Range.clip(drive - turn, -1.0, 1.0);
         handleShooterSpeed();
-        if (gamepad1.start) {
+        if (gamepad1.guide) {
             victoryDance();
         }
         setDrivePower(leftPower, rightPower);
@@ -162,7 +189,7 @@ public class TeleOpDrive extends LinearOpMode {
         double leftPower = Range.clip(drive + turn, -1.0, 1.0);
         double rightPower = Range.clip(drive - turn, -1.0, 1.0);
         handleShooterSpeed();
-        if (gamepad1.start) {
+        if (gamepad1.guide) {
             victoryDance();
         }
         setDrivePower(leftPower, rightPower);
@@ -174,7 +201,7 @@ public class TeleOpDrive extends LinearOpMode {
         double leftPower = Range.clip(drive + turn, -1.0, 1.0);
         double rightPower = Range.clip(drive - turn, -1.0, 1.0);
         handleShooterSpeed();
-        if (gamepad1.start) {
+        if (gamepad1.guide) {
             victoryDance();
         }
         setDrivePower(leftPower, rightPower);
@@ -215,7 +242,7 @@ public class TeleOpDrive extends LinearOpMode {
 
     private void telemetryData() {
         String modeLabel = (mode == 0) ? "Slow (0.5)" : (mode == 1) ? "Medium (0.75)" : "Fast (1.0)";
-        String controlSchemeLabel = (controlScheme == 0) ? "Default Layout" : (controlScheme == 1) ? "Will's Control Layout" : "Trigger Driven Layout";
+        String controlSchemeLabel = (controlScheme == 0) ? "1 Player" : (controlScheme == 1) ? "Will's Control Layout" : "Trigger Driven Layout";
         telemetry.addData("Mode", modeLabel);
         telemetry.addData("Control Scheme", (controlSchemeLabel + 1));
         telemetry.addData("MotorLeft Speed", motorLeft.getPower());
@@ -248,6 +275,7 @@ public class TeleOpDrive extends LinearOpMode {
         pollenPusherServo = hardwareMap.get(CRServo.class, "pollenPusherServo");
         RampPitchServo = hardwareMap.get(Servo.class, "RampPitchServo");
         waitForStart();
+        initialSetup();
         while (opModeIsActive()) {
             readJoystickInputs();
             handleDpadInputs();
