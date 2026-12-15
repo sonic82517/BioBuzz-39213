@@ -15,7 +15,7 @@ public class TeleOpDrive extends LinearOpMode {
     private CRServo pollenPusherServo;
 
     private DriveControl driveControl;
-    private PollenControl pollenControl;
+    private pollenControl pollenControl;
     private TelemetryControl telemetryControl;
 
     @Override
