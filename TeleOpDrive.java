@@ -5,7 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.Range;
-
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.ServoController;
 @TeleOp(name = "TeleOpDrive", group = "Tuff")
 public class TeleOpDrive extends LinearOpMode {
 
@@ -14,6 +15,7 @@ public class TeleOpDrive extends LinearOpMode {
     private DcMotor pollenIntakeMotor;
     private DcMotor pollenShooterMotor;
     private CRServo pollenPusherServo;
+    private Servo RampPitchServo;
 
     private float left_stick_x;
     private float left_stick_y;
@@ -28,6 +30,7 @@ public class TeleOpDrive extends LinearOpMode {
     private double maxDrivePower = 0.5;
     private double leftPower = 0.0;
     private double rightPower = 0.0;
+    private double rampPitch = 0.0;
 
     private boolean aWasPressed = false;
     private boolean bWasPressed = false;
@@ -55,8 +58,10 @@ public class TeleOpDrive extends LinearOpMode {
     private void handleShooterSpeed() {
         if (right_stick_y > 0.8) {
             shooterSpeed = Range.clip(shooterSpeed + 0.1, 0.0, 1.0);
+            sleepFunction(50);
         } else if (right_stick_y < -0.8) {
             shooterSpeed = Range.clip(shooterSpeed - 0.1, 0.0, 1.0);
+            sleepFunction(50);
         }
     }
 
@@ -67,6 +72,15 @@ public class TeleOpDrive extends LinearOpMode {
         right_stick_y = -gamepad1.right_stick_y;
         right_trigger = gamepad1.right_trigger;
         left_trigger = gamepad1.left_trigger;
+    }
+
+    private void adjustRampPitch() {
+        if (gamepad2.dpad_up) {
+            rampPitch = Range.clip(rampPitch + 0.1, 0.0, 1.0);
+        } else if (gamepad2.dpad_down) {
+            rampPitch = Range.clip(rampPitch - 0.1, 0.0, 1.0);
+        }
+        RampPitchServo.setPosition(rampPitch);
     }
 
     private void setDrivePower(double leftPower, double rightPower) {
@@ -222,6 +236,7 @@ public class TeleOpDrive extends LinearOpMode {
         mode = 0;
         shooterSpeed = 0.0;
         controlScheme = 0;
+        rampPitch = 0.0;
     }
 
     @Override
@@ -231,7 +246,7 @@ public class TeleOpDrive extends LinearOpMode {
         pollenIntakeMotor = hardwareMap.get(DcMotor.class, "pollenIntakeMotor");
         pollenShooterMotor = hardwareMap.get(DcMotor.class, "pollenShooterMotor");
         pollenPusherServo = hardwareMap.get(CRServo.class, "pollenPusherServo");
-        initialSetup();
+        RampPitchServo = hardwareMap.get(Servo.class, "RampPitchServo");
         waitForStart();
         while (opModeIsActive()) {
             readJoystickInputs();
