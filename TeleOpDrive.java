@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
-// REMOVED: Unused ServoController import
 import com.qualcomm.robotcore.util.Range;
 
 @TeleOp(name = "TeleOpDrive", group = "Tuff")
@@ -16,7 +15,6 @@ public class TeleOpDrive extends LinearOpMode {
     private DcMotor pollenIntakeMotor;
     private DcMotor pollenShooterMotor;
     private CRServo pollenPusherServo;
-    private Servo RampPitchServo;
 
     private float left_stick_x;
     private float left_stick_y;
@@ -36,7 +34,6 @@ public class TeleOpDrive extends LinearOpMode {
     private int controlScheme = 0;
     private double shooterSpeed = 0.0;
     private double maxDrivePower = 0.5;
-    private double rampPitch = 0.0;
     private long lastSpeedAdjustMs = 0;
 
     private boolean aWasPressed = false;
@@ -116,31 +113,6 @@ public class TeleOpDrive extends LinearOpMode {
         right_stick_y2 = -gamepad2.right_stick_y;
         right_trigger2 = gamepad2.right_trigger;
         left_trigger2 = gamepad2.left_trigger;
-    }
-
-    private void adjustRampPitch() {
-        if (players == 0) {
-            boolean upNow = gamepad1.dpad_up;
-            boolean downNow = gamepad1.dpad_down;
-            if (upNow && !dpad1UpWasPressed) {
-                rampPitch = Range.clip(rampPitch + 0.1, 0.0, 1.0);
-            } else if (downNow && !dpad1DownWasPressed) {
-                rampPitch = Range.clip(rampPitch - 0.1, 0.0, 1.0);
-            }
-            dpad1UpWasPressed = upNow;
-            dpad1DownWasPressed = downNow;
-        } else {
-            boolean upNow = gamepad2.dpad_up;
-            boolean downNow = gamepad2.dpad_down;
-            if (upNow && !dpad2UpWasPressed) {
-                rampPitch = Range.clip(rampPitch + 0.1, 0.0, 1.0);
-            } else if (downNow && !dpad2DownWasPressed) {
-                rampPitch = Range.clip(rampPitch - 0.1, 0.0, 1.0);
-            }
-            dpad2UpWasPressed = upNow;
-            dpad2DownWasPressed = downNow;
-        }
-        RampPitchServo.setPosition(rampPitch);
     }
 
     private void setDrivePower(double leftPower, double rightPower) {
@@ -276,8 +248,6 @@ public class TeleOpDrive extends LinearOpMode {
         telemetry.addData("Mode", modeLabel);
         telemetry.addData("Players", playersLabel);
         telemetry.addData("Control Scheme", controlSchemeLabel);
-        // ADDED: Displays current ramp servo target position on Driver Station
-        telemetry.addData("Ramp Pitch", rampPitch);
         telemetry.addData("MotorLeft Speed", motorLeft.getPower());
         telemetry.addData("MotorRight Speed", motorRight.getPower());
         telemetry.addData("Pusher Speed", pollenPusherServo.getPower());
@@ -301,9 +271,7 @@ public class TeleOpDrive extends LinearOpMode {
         mode = 0;
         shooterSpeed = 0.0;
         controlScheme = 0;
-        rampPitch = 0.0;
         players = 0;
-        RampPitchServo.setPosition(rampPitch);
     }
 
     @Override
@@ -313,7 +281,6 @@ public class TeleOpDrive extends LinearOpMode {
         pollenIntakeMotor = hardwareMap.get(DcMotor.class, "pollenIntakeMotor");
         pollenShooterMotor = hardwareMap.get(DcMotor.class, "pollenShooterMotor");
         pollenPusherServo = hardwareMap.get(CRServo.class, "pollenPusherServo");
-        RampPitchServo = hardwareMap.get(Servo.class, "RampPitchServo");
 
         waitForStart();
         initialSetup();
@@ -325,7 +292,6 @@ public class TeleOpDrive extends LinearOpMode {
             handleChangeScheme();
             handleModeSelection();
             handleSchemeSelection();
-            adjustRampPitch();
             pollenShoot();
             handlePollenIntake();
             movePollenFeeder();
